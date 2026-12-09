@@ -5,7 +5,8 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-// import { API, obtenirJSON, envoyerJSON, ErreurHttp } from "./api/client.js";
+import { API, obtenirJSON,  ErreurHttp } from "./api/client.js";
+
 // import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
