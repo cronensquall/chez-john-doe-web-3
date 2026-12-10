@@ -5,18 +5,16 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-import { API, obtenirJSON,  ErreurHttp } from "./api/client.js";
-
+import { API, obtenirJSON, messagePourUtilisateur } from "./api/client.js";
 
 // import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
 
-
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
-let plats = [];              // la carte complète, telle que reçue du serveur
+let plats = []; // la carte complète, telle que reçue du serveur
 // let stocks = new Map();      // id → quantité (US-08)
 // const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
@@ -24,11 +22,14 @@ let plats = [];              // la carte complète, telle que reçue du serveur
 // US-04 et US-05 : charger la carte
 // ---------------------------------------------------------------------------
 async function chargerCarte() {
+  uiCarte.afficherChargement();
   try {
     plats = await obtenirJSON(`${API}/plats`);
     uiCarte.afficherPlats(plats);
   } catch (erreur) {
-    console.error("Erreur:", erreur);
+    uiCarte.afficherErreur(messagePourUtilisateur(erreur), chargerCarte);
+  } finally {
+    uiCarte.cacherChargement();
   }
 }
 

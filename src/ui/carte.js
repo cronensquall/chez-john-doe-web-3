@@ -8,20 +8,20 @@ export const selectCategorie = document.querySelector("#filtre-categorie");
 export const selectTri = document.querySelector("#tri");
 import { formaterPrix } from "../metier/carte.js";
 
-export function afficherPlats(plats, stocks = new Map()) {
+export function afficherPlats(plats) {
   liste.innerHTML = "";
-  
+
   if (plats.length === 0) {
     liste.innerHTML = "<li>Aucun plat trouvé</li>";
     return;
   }
-  
+
   for (const plat of plats) {
     const { id, nom, categorie, prix } = plat;
-    
+
     const li = document.createElement("li");
     li.className = "plat";
-    
+
     li.innerHTML = `
       <h3 class="plat__nom">${nom}</h3>
       <span class="plat__categorie">${categorie}</span>
@@ -29,25 +29,36 @@ export function afficherPlats(plats, stocks = new Map()) {
       <span class="plat__stock"></span>
       <button data-id="${id}">Ajouter</button>
     `;
-    
+
     liste.appendChild(li);
   }
 }
 
+//   US-08 : stocks est une Map id → quantite (ou undefined si le stock n'a pas pu être chargé).
+//     quantite === 0     → texte « Épuisé », classe "plat--epuise" sur le <li>, bouton disabled
+//     quantite inconnue  → texte « Stock inconnu »   (pensez à ??)
+//     sinon              → texte « 12 disponibles »
+//
+// export function afficherPlats(plats, stocks = new Map()) { … }
 // ---------------------------------------------------------------------------
 export function afficherChargement() {
+  effacerEtat();
   zoneEtat.textContent = "Chargement…";
 }
 
+export function cacherChargement() {
+  if (!zoneEtat.classList.contains("etat--erreur")) effacerEtat();
+}
+
 export function afficherErreur(message, reessayer) {
-  zoneEtat.style.display = "block";
+  effacerEtat();
   zoneEtat.textContent = message;
   zoneEtat.classList.add("etat--erreur");
-  
+
   const bouton = document.createElement("button");
   bouton.textContent = "Réessayer";
   bouton.addEventListener("click", reessayer);
-  zoneEtat.appendChild(bouton);
+  zoneEtat.append(" ", bouton);
 }
 
 export function effacerEtat() {
