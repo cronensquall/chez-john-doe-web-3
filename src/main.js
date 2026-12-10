@@ -5,14 +5,13 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-import { API, obtenirJSON, ErreurHttp } from "./api/client.js";
-
+import { API, obtenirJSON } from "./api/client.js";
 // import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
 import { trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
-// import * as uiPanier from "./ui/panier.js";
+import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
@@ -90,11 +89,38 @@ uiCarte.liste.addEventListener("click", (evenement) => {
   if (!plat) return;
 
   panier.ajouter(plat);
-  console.log(panier.lignes()); // vérification provisoire (US-11), remplacée par l'US-12
+  rafraichirPanier(); // vérification provisoire (US-11), remplacée par l'US-12
 });
 
 // ---------------------------------------------------------------------------
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
+// US-12 : actualiser l'affichage du panier
+function rafraichirPanier() {
+  uiPanier.afficherPanier(
+    panier.lignes(),
+    panier.total(),
+    panier.nombreArticles(),
+  );
+}
+
+// US-12 : gérer les boutons du panier
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-action]");
+
+  if (!bouton) return;
+
+  const { id, action } = bouton.dataset;
+
+  if (action === "plus") {
+    panier.changerQuantite(id, 1);
+  } else if (action === "moins") {
+    panier.changerQuantite(id, -1);
+  } else if (action === "supprimer") {
+    panier.retirer(id);
+  }
+
+  rafraichirPanier();
+});
 // US-13 : sauvegarder après chaque changement
 // ---------------------------------------------------------------------------
 // function rafraichirPanier() { … }
@@ -112,4 +138,4 @@ uiCarte.liste.addEventListener("click", (evenement) => {
 // Démarrage
 // ---------------------------------------------------------------------------
 chargerCarte();
-// rafraichirPanier();
+rafraichirPanier();
