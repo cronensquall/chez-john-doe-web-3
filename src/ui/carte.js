@@ -10,26 +10,40 @@ import { formaterPrix } from "../metier/carte.js";
 
 export function afficherPlats(plats, stocks = new Map()) {
   liste.innerHTML = "";
-  
+
   if (plats.length === 0) {
     liste.innerHTML = "<li>Aucun plat trouvé</li>";
     return;
   }
-  
+
   for (const plat of plats) {
     const { id, nom, categorie, prix } = plat;
-    
+
     const li = document.createElement("li");
     li.className = "plat";
-    
+
+    // US-08 : la disponibilité
+    //   stocks n'a pas encore ce plat → les stocks sont en cours de chargement
+    //   quantite === null             → le stock n'a pas pu être chargé
+    const quantite = stocks.get(id);
+    const epuise = quantite === 0;
+    let texteStock = "Chargement du stock…";
+    if (epuise) {
+      texteStock = "Épuisé";
+      li.classList.add("plat--epuise");
+    } else if (stocks.has(id)) {
+      texteStock =
+        quantite === null ? "Stock inconnu" : `${quantite} disponibles`;
+    }
+
     li.innerHTML = `
       <h3 class="plat__nom">${nom}</h3>
       <span class="plat__categorie">${categorie}</span>
       <span class="plat__prix">${formaterPrix(prix)}</span>
-      <span class="plat__stock"></span>
-      <button data-id="${id}">Ajouter</button>
+      <span class="plat__stock">${texteStock}</span>
+      <button data-id="${id}" ${epuise ? "disabled" : ""}>Ajouter</button>
     `;
-    
+
     liste.appendChild(li);
   }
 }
@@ -43,7 +57,7 @@ export function afficherErreur(message, reessayer) {
   zoneEtat.style.display = "block";
   zoneEtat.textContent = message;
   zoneEtat.classList.add("etat--erreur");
-  
+
   const bouton = document.createElement("button");
   bouton.textContent = "Réessayer";
   bouton.addEventListener("click", reessayer);

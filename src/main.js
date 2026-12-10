@@ -18,7 +18,7 @@ import * as uiCarte from "./ui/carte.js";
 // L'état de l'application
 // ---------------------------------------------------------------------------
 let plats = []; // la carte complète, telle que reçue du serveur
-// let stocks = new Map();      // id → quantité (US-08)
+let stocks = new Map(); // id → quantité, ou null si le stock n'a pas pu être chargé (US-08)
 const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
@@ -28,6 +28,7 @@ async function chargerCarte() {
   try {
     plats = await obtenirJSON(`${API}/plats`);
     uiCarte.afficherPlats(plats);
+    chargerStocks(); // US-08 : sans await, la carte s'affiche tout de suite
   } catch (erreur) {
     console.error("Erreur:", erreur);
   }
@@ -44,7 +45,7 @@ function rafraichirCarte() {
   const platsFiltres = plats;
   const platsTries = trierPlats(platsFiltres, critere); // US-07 : trie une copie
 
-  uiCarte.afficherPlats(platsTries);
+  uiCarte.afficherPlats(platsTries, stocks);
 }
 // uiCarte.selectCategorie.addEventListener("change", rafraichirCarte); // US-06
 uiCarte.selectTri.addEventListener("change", rafraichirCarte);
@@ -52,10 +53,23 @@ uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
 // ---------------------------------------------------------------------------
-// async function chargerStocks() {
-//   const resultats = await Promise.allSettled(plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)));
-//   …remplir stocks avec les résultats "fulfilled", puis rafraichirCarte()
-// }
+async function chargerStocks() {
+  // Toutes les requêtes partent en même temps ; allSettled attend qu'elles soient
+  // toutes terminées, qu'elles aient réussi ou échoué.
+  const resultats = await Promise.allSettled(
+    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)),
+  );
+
+  // resultats est dans le même ordre que plats
+  stocks = new Map(
+    plats.map((plat, i) => {
+      const { status, value } = resultats[i];
+      return [plat.id, status === "fulfilled" ? value.quantite : null];
+    }),
+  );
+
+  rafraichirCarte();
+}
 
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
