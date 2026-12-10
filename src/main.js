@@ -9,7 +9,7 @@ import { API, obtenirJSON } from "./api/client.js";
 // import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
 import { trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
-// import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
+import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
 import * as uiPanier from "./ui/panier.js";
 
@@ -18,7 +18,7 @@ import * as uiPanier from "./ui/panier.js";
 // ---------------------------------------------------------------------------
 let plats = []; // la carte complète, telle que reçue du serveur
 let stocks = new Map(); // id → quantité, ou null si le stock n'a pas pu être chargé (US-08)
-const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+const panier = creerPanier(chargerPanier()); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -96,13 +96,16 @@ uiCarte.liste.addEventListener("click", (evenement) => {
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
 // US-12 : actualiser l'affichage du panier
 function rafraichirPanier() {
+  // Actualiser l'affichage du panier
   uiPanier.afficherPanier(
     panier.lignes(),
     panier.total(),
     panier.nombreArticles(),
   );
-}
 
+  // US-13 : sauvegarder le panier
+  sauvegarderPanier(panier.lignes());
+}
 // US-12 : gérer les boutons du panier
 uiPanier.listeLignes.addEventListener("click", (evenement) => {
   const bouton = evenement.target.closest("button[data-action]");
@@ -119,13 +122,9 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
     panier.retirer(id);
   }
 
+  // Actualiser et sauvegarder le panier
   rafraichirPanier();
 });
-// US-13 : sauvegarder après chaque changement
-// ---------------------------------------------------------------------------
-// function rafraichirPanier() { … }
-// uiPanier.listeLignes.addEventListener("click", (evenement) => { … });
-
 // ---------------------------------------------------------------------------
 // US-14 et US-15 : envoyer la commande
 // ---------------------------------------------------------------------------

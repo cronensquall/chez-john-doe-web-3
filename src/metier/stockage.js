@@ -2,19 +2,20 @@
 
 const CLE = "chez-john-doe:panier";
 
-// ---------------------------------------------------------------------------
-// US-13 : sauvegarderPanier(lignes)
-//   Enregistre le tableau des lignes : localStorage.setItem(CLE, JSON.stringify(lignes)).
-//
-// export function sauvegarderPanier(lignes) { … }
+// US-13 : sauvegarder les lignes du panier
+export function sauvegarderPanier(lignes) {
+  localStorage.setItem(CLE, JSON.stringify(lignes));
+}
 
-// US-13 : chargerPanier()
-//   Relit les lignes enregistrées et les renvoie.
-//   S'il n'y a rien, ou si le contenu est illisible (JSON.parse lève une erreur),
-//   renvoie un tableau vide : utilisez try / catch et ??.
-//
-// export function chargerPanier() { … }
+// US-13 : récupérer les lignes du panier
+export function chargerPanier() {
+  try {
+    const lignes = JSON.parse(localStorage.getItem(CLE)) ?? [];
 
-// (Cette ligne évite l'avertissement « CLE est inutilisée » tant que l'US-13 n'est pas faite :
-//  supprimez-la quand vous écrivez les fonctions.)
-export { CLE };
+    // Vérifier que les données sont bien un tableau
+    return Array.isArray(lignes) ? lignes : [];
+  } catch {
+    // Retourner un panier vide en cas d'erreur
+    return [];
+  }
+}
