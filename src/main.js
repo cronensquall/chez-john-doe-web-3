@@ -8,7 +8,7 @@ import "./style.css";
 import { API, obtenirJSON, messagePourUtilisateur } from "./api/client.js";
 
 // import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
-import { trierPlats } from "./metier/carte.js";
+import { trierPlats, garderPlatsTrouves } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
@@ -20,6 +20,7 @@ import * as uiCarte from "./ui/carte.js";
 let plats = []; // la carte complète, telle que reçue du serveur
 let stocks = new Map(); // id → quantité, ou null si le stock n'a pas pu être chargé (US-08)
 const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+let idsTrouves = null; // US-09 : Set des id trouvés par la recherche, ou null sans recherche
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -44,8 +45,9 @@ function rafraichirCarte() {
   // US-06 : const categorie = uiCarte.selectCategorie.value;
   const critere = uiCarte.selectTri.value;
 
-  // US-06 : remplacer plats par filtrerParCategorie(plats, categorie)
-  const platsFiltres = plats;
+  const platsTrouves = garderPlatsTrouves(plats, idsTrouves); // US-09
+  // US-06 : remplacer platsTrouves par filtrerParCategorie(platsTrouves, categorie)
+  const platsFiltres = platsTrouves;
   const platsTries = trierPlats(platsFiltres, critere); // US-07 : trie une copie
 
   uiCarte.afficherPlats(platsTries, stocks);
@@ -77,8 +79,30 @@ async function chargerStocks() {
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
 // ---------------------------------------------------------------------------
-// let controleur = null;
-// uiCarte.champRecherche.addEventListener("input", async () => { … });
+// let controleur = null; // US-10
+async function rechercher() {
+  const texte = uiCarte.champRecherche.value.trim();
+
+  // Moins de 2 caractères (ou champ vidé) : la carte complète revient
+  if (texte.length < 2) {
+    idsTrouves = null;
+    rafraichirCarte();
+    return;
+  }
+
+  try {
+    const { resultats } = await obtenirJSON(
+      `${API}/recherche?q=${encodeURIComponent(texte)}`,
+    );
+    // Le serveur ne renvoie que { id, nom, prix } : on garde les id dans un Set
+    idsTrouves = new Set(resultats.map(({ id }) => id));
+    uiCarte.effacerEtat();
+    rafraichirCarte(); // « Aucun plat trouvé » si le Set est vide
+  } catch (erreur) {
+    uiCarte.afficherErreur(messagePourUtilisateur(erreur), rechercher);
+  }
+}
+uiCarte.champRecherche.addEventListener("input", rechercher);
 
 // ---------------------------------------------------------------------------
 // US-11 : le bouton « Ajouter » de chaque plat

@@ -39,3 +39,12 @@ export function trierPlats(plats, critere) {
   }
   return copie; // "" : ordre de la carte
 }
+
+// ---------------------------------------------------------------------------
+// US-09 : garderPlatsTrouves(plats, ids)
+//   La recherche ne renvoie que { id, nom, prix } : on garde les plats complets
+//   de la carte dont l'id est dans le Set ids. Sans recherche (ids = null), tous les plats.
+export function garderPlatsTrouves(plats, ids) {
+  if (ids === null) return plats;
+  return plats.filter((plat) => ids.has(plat.id));
+}
