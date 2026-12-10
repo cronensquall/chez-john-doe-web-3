@@ -50,18 +50,23 @@ export function afficherPlats(plats, stocks = new Map()) {
 
 // ---------------------------------------------------------------------------
 export function afficherChargement() {
+  effacerEtat();
   zoneEtat.textContent = "Chargement…";
 }
 
+export function cacherChargement() {
+  if (!zoneEtat.classList.contains("etat--erreur")) effacerEtat();
+}
+
 export function afficherErreur(message, reessayer) {
-  zoneEtat.style.display = "block";
+  effacerEtat();
   zoneEtat.textContent = message;
   zoneEtat.classList.add("etat--erreur");
 
   const bouton = document.createElement("button");
   bouton.textContent = "Réessayer";
   bouton.addEventListener("click", reessayer);
-  zoneEtat.appendChild(bouton);
+  zoneEtat.append(" ", bouton);
 }
 
 export function effacerEtat() {

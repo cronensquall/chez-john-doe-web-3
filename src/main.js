@@ -5,7 +5,7 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-import { API, obtenirJSON, ErreurHttp } from "./api/client.js";
+import { API, obtenirJSON, messagePourUtilisateur } from "./api/client.js";
 
 // import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
 import { trierPlats } from "./metier/carte.js";
@@ -25,12 +25,15 @@ const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 // US-04 et US-05 : charger la carte
 // ---------------------------------------------------------------------------
 async function chargerCarte() {
+  uiCarte.afficherChargement();
   try {
     plats = await obtenirJSON(`${API}/plats`);
     uiCarte.afficherPlats(plats);
-    chargerStocks(); // US-08 : sans await, la carte s'affiche tout de suite
+    chargerStocks();
   } catch (erreur) {
-    console.error("Erreur:", erreur);
+    uiCarte.afficherErreur(messagePourUtilisateur(erreur), chargerCarte);
+  } finally {
+    uiCarte.cacherChargement();
   }
 }
 

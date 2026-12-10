@@ -20,13 +20,28 @@ export class ErreurHttp extends Error {
 // US-03 : obtenirJSON(url, options)
 export async function obtenirJSON(url, options = {}) {
   const reponse = await fetch(url, options);
-  
+
   if (!reponse.ok) {
-    const corps = await reponse.json();
-    throw new ErreurHttp(reponse.status, corps.erreur, corps.details);
+    const corps = await reponse.json().catch(() => ({}));
+    const { erreur = `Erreur HTTP ${reponse.status}`, details = [] } = corps;
+    throw new ErreurHttp(reponse.status, erreur, details);
   }
-  
+
   return reponse.json();
+}
+
+// ---------------------------------------------------------------------------
+// US-05 : messagePourUtilisateur(erreur)
+export function messagePourUtilisateur(erreur) {
+  if (erreur instanceof ErreurHttp) {
+    if (erreur.statut === 404) return "Plat introuvable";
+    if (erreur.statut >= 500)
+      return "Le service a un problème, réessayez plus tard";
+    return `Erreur ${erreur.statut} : ${erreur.message}`;
+  }
+  if (erreur instanceof SyntaxError) return "Réponse illisible du serveur";
+  if (erreur instanceof TypeError) return "Impossible de joindre le serveur";
+  return "Une erreur inattendue est survenue";
 }
 
 // ---------------------------------------------------------------------------
