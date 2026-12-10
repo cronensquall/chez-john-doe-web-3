@@ -5,7 +5,7 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-import { API, obtenirJSON } from "./api/client.js";
+import { API, obtenirJSON, envoyerJSON } from "./api/client.js";
 // import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
 import { trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
@@ -125,13 +125,50 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
   // Actualiser et sauvegarder le panier
   rafraichirPanier();
 });
-// ---------------------------------------------------------------------------
-// US-14 et US-15 : envoyer la commande
-// ---------------------------------------------------------------------------
-// uiPanier.formulaire.addEventListener("submit", async (evenement) => {
-//   evenement.preventDefault();
-//   …
-// });
+// US-14 : envoyer la commande
+uiPanier.formulaire.addEventListener("submit", async (evenement) => {
+  // Empêcher le rechargement de la page
+  evenement.preventDefault();
+
+  // Récupérer le nom du client
+  const client = document.querySelector("#client").value.trim();
+
+  // Préparer les articles à envoyer
+  const lignes = panier.lignes().map((ligne) => ({
+    platId: ligne.id,
+    quantite: ligne.quantite,
+  }));
+
+  // Désactiver le bouton pendant l'envoi
+  uiPanier.boutonCommander.disabled = true;
+
+  try {
+    // Envoyer la commande au serveur
+    await envoyerJSON(`${API}/commandes`, {
+      client,
+      lignes,
+    });
+
+    // Afficher le message de confirmation
+    uiPanier.afficherMessage(
+      "Votre commande a été enregistrée avec succès !",
+      "succes",
+    );
+
+    // Vider et actualiser le panier
+    panier.vider();
+    rafraichirPanier();
+
+    // Réinitialiser le formulaire
+    uiPanier.formulaire.reset();
+  } catch (erreur) {
+    // Gestion provisoire des erreurs
+    uiPanier.afficherMessage(erreur.message, "erreur");
+  } finally {
+    // Réactiver le bouton Commander
+    uiPanier.boutonCommander.disabled = false;
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Démarrage

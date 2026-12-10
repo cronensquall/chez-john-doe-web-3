@@ -20,21 +20,24 @@ export class ErreurHttp extends Error {
 // US-03 : obtenirJSON(url, options)
 export async function obtenirJSON(url, options = {}) {
   const reponse = await fetch(url, options);
-  
+
   if (!reponse.ok) {
     const corps = await reponse.json();
     throw new ErreurHttp(reponse.status, corps.erreur, corps.details);
   }
-  
+
   return reponse.json();
 }
 
 // ---------------------------------------------------------------------------
 // US-14 : envoyerJSON(url, donnees, options)
-//   - envoie donnees en POST, au format JSON :
-//       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donnees)
-//   - réutilise obtenirJSON pour la gestion des erreurs.
-//
-// export async function envoyerJSON(url, donnees, options = {}) {
-//   …
-// }
+export async function envoyerJSON(url, donnees, options = {}) {
+  return obtenirJSON(url, {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(donnees),
+  });
+}

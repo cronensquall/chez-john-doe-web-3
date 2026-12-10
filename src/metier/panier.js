@@ -59,6 +59,9 @@ export function creerPanier(lignesInitiales = []) {
       );
     },
 
-    // US-14 : vider()
+    // US-14 : vider complètement le panier
+    vider() {
+      contenu.clear();
+    },
   };
 }

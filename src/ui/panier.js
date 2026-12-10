@@ -46,3 +46,23 @@ export function afficherPanier(lignes, total, nombreArticles) {
 }
 
 // US-14 et US-15 : afficherMessage(texte, type, details = [])
+export function afficherMessage(texte, type, details = []) {
+  // Afficher le message principal
+  zoneMessage.textContent = texte;
+
+  // Appliquer le style du message
+  zoneMessage.className = type;
+
+  // Afficher les détails si nécessaire
+  if (details.length > 0) {
+    const ul = document.createElement("ul");
+
+    for (const detail of details) {
+      const li = document.createElement("li");
+      li.textContent = detail;
+      ul.appendChild(li);
+    }
+
+    zoneMessage.appendChild(ul);
+  }
+}
