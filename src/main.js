@@ -7,7 +7,8 @@ import "./style.css";
 // Décommentez les imports au fur et à mesure des user stories :
 import { API, obtenirJSON, ErreurHttp } from "./api/client.js";
 
-// import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
+// import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
+import { trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
@@ -35,13 +36,18 @@ async function chargerCarte() {
 // ---------------------------------------------------------------------------
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
 // ---------------------------------------------------------------------------
-// function rafraichirCarte() {
-//   const categorie = uiCarte.selectCategorie.value;
-//   const critere = uiCarte.selectTri.value;
-//   …filtrer, puis trier, puis afficher
-// }
-// uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
-// uiCarte.selectTri.addEventListener("change", rafraichirCarte);
+function rafraichirCarte() {
+  // US-06 : const categorie = uiCarte.selectCategorie.value;
+  const critere = uiCarte.selectTri.value;
+
+  // US-06 : remplacer plats par filtrerParCategorie(plats, categorie)
+  const platsFiltres = plats;
+  const platsTries = trierPlats(platsFiltres, critere); // US-07 : trie une copie
+
+  uiCarte.afficherPlats(platsTries);
+}
+// uiCarte.selectCategorie.addEventListener("change", rafraichirCarte); // US-06
+uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
