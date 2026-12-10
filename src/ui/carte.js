@@ -8,7 +8,7 @@ export const selectCategorie = document.querySelector("#filtre-categorie");
 export const selectTri = document.querySelector("#tri");
 import { formaterPrix } from "../metier/carte.js";
 
-export function afficherPlats(plats) {
+export function afficherPlats(plats, stocks = new Map()) {
   liste.innerHTML = "";
 
   if (plats.length === 0) {
@@ -22,24 +22,32 @@ export function afficherPlats(plats) {
     const li = document.createElement("li");
     li.className = "plat";
 
+    // US-08 : la disponibilité
+    //   stocks n'a pas encore ce plat → les stocks sont en cours de chargement
+    //   quantite === null             → le stock n'a pas pu être chargé
+    const quantite = stocks.get(id);
+    const epuise = quantite === 0;
+    let texteStock = "Chargement du stock…";
+    if (epuise) {
+      texteStock = "Épuisé";
+      li.classList.add("plat--epuise");
+    } else if (stocks.has(id)) {
+      texteStock =
+        quantite === null ? "Stock inconnu" : `${quantite} disponibles`;
+    }
+
     li.innerHTML = `
       <h3 class="plat__nom">${nom}</h3>
       <span class="plat__categorie">${categorie}</span>
       <span class="plat__prix">${formaterPrix(prix)}</span>
-      <span class="plat__stock"></span>
-      <button data-id="${id}">Ajouter</button>
+      <span class="plat__stock">${texteStock}</span>
+      <button data-id="${id}" ${epuise ? "disabled" : ""}>Ajouter</button>
     `;
 
     liste.appendChild(li);
   }
 }
 
-//   US-08 : stocks est une Map id → quantite (ou undefined si le stock n'a pas pu être chargé).
-//     quantite === 0     → texte « Épuisé », classe "plat--epuise" sur le <li>, bouton disabled
-//     quantite inconnue  → texte « Stock inconnu »   (pensez à ??)
-//     sinon              → texte « 12 disponibles »
-//
-// export function afficherPlats(plats, stocks = new Map()) { … }
 // ---------------------------------------------------------------------------
 export function afficherChargement() {
   effacerEtat();

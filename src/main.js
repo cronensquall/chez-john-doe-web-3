@@ -7,16 +7,19 @@ import "./style.css";
 // Décommentez les imports au fur et à mesure des user stories :
 import { API, obtenirJSON, messagePourUtilisateur } from "./api/client.js";
 
-// import { creerPanier } from "./metier/panier.js";
+// import { listerCategories, filtrerParCategorie } from "./metier/carte.js"; // US-06
+import { trierPlats } from "./metier/carte.js";
+import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
+// import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
 let plats = []; // la carte complète, telle que reçue du serveur
-// let stocks = new Map();      // id → quantité (US-08)
-// const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+let stocks = new Map(); // id → quantité, ou null si le stock n'a pas pu être chargé (US-08)
+const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -26,6 +29,7 @@ async function chargerCarte() {
   try {
     plats = await obtenirJSON(`${API}/plats`);
     uiCarte.afficherPlats(plats);
+    chargerStocks();
   } catch (erreur) {
     uiCarte.afficherErreur(messagePourUtilisateur(erreur), chargerCarte);
   } finally {
@@ -36,21 +40,39 @@ async function chargerCarte() {
 // ---------------------------------------------------------------------------
 // US-06 et US-07 : réafficher selon le filtre et le tri choisis
 // ---------------------------------------------------------------------------
-// function rafraichirCarte() {
-//   const categorie = uiCarte.selectCategorie.value;
-//   const critere = uiCarte.selectTri.value;
-//   …filtrer, puis trier, puis afficher
-// }
-// uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
-// uiCarte.selectTri.addEventListener("change", rafraichirCarte);
+function rafraichirCarte() {
+  // US-06 : const categorie = uiCarte.selectCategorie.value;
+  const critere = uiCarte.selectTri.value;
+
+  // US-06 : remplacer plats par filtrerParCategorie(plats, categorie)
+  const platsFiltres = plats;
+  const platsTries = trierPlats(platsFiltres, critere); // US-07 : trie une copie
+
+  uiCarte.afficherPlats(platsTries, stocks);
+}
+// uiCarte.selectCategorie.addEventListener("change", rafraichirCarte); // US-06
+uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 // ---------------------------------------------------------------------------
 // US-08 : charger les stocks de tous les plats en même temps
 // ---------------------------------------------------------------------------
-// async function chargerStocks() {
-//   const resultats = await Promise.allSettled(plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)));
-//   …remplir stocks avec les résultats "fulfilled", puis rafraichirCarte()
-// }
+async function chargerStocks() {
+  // Toutes les requêtes partent en même temps ; allSettled attend qu'elles soient
+  // toutes terminées, qu'elles aient réussi ou échoué.
+  const resultats = await Promise.allSettled(
+    plats.map((p) => obtenirJSON(`${API}/stock/${p.id}`)),
+  );
+
+  // resultats est dans le même ordre que plats
+  stocks = new Map(
+    plats.map((plat, i) => {
+      const { status, value } = resultats[i];
+      return [plat.id, status === "fulfilled" ? value.quantite : null];
+    }),
+  );
+
+  rafraichirCarte();
+}
 
 // ---------------------------------------------------------------------------
 // US-09 et US-10 : la recherche
@@ -63,7 +85,16 @@ async function chargerCarte() {
 //   Un seul écouteur sur la liste (délégation) : on retrouve le bouton cliqué avec
 //   evenement.target.closest("button[data-id]")
 // ---------------------------------------------------------------------------
-// uiCarte.liste.addEventListener("click", (evenement) => { … });
+uiCarte.liste.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-id]");
+  if (!bouton) return; // clic ailleurs que sur un bouton « Ajouter »
+
+  const plat = plats.find((p) => p.id === bouton.dataset.id);
+  if (!plat) return;
+
+  panier.ajouter(plat);
+  console.log(panier.lignes()); // vérification provisoire (US-11), remplacée par l'US-12
+});
 
 // ---------------------------------------------------------------------------
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)

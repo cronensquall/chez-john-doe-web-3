@@ -25,5 +25,17 @@ export function formaterPrix(prix) {
 //   critere vaut "prix-croissant", "prix-decroissant", "nom" ou "" (pas de tri).
 //   Renvoie un NOUVEAU tableau : copiez avant de trier ([...plats] ou toSorted).
 //   Pour les noms : a.nom.localeCompare(b.nom).
-//
-// export function trierPlats(plats, critere) { … }
+export function trierPlats(plats, critere) {
+  const copie = [...plats]; // on ne trie jamais le tableau d'origine
+
+  if (critere === "prix-croissant") {
+    return copie.sort((a, b) => a.prix - b.prix);
+  }
+  if (critere === "prix-decroissant") {
+    return copie.sort((a, b) => b.prix - a.prix);
+  }
+  if (critere === "nom") {
+    return copie.sort((a, b) => a.nom.localeCompare(b.nom));
+  }
+  return copie; // "" : ordre de la carte
+}
