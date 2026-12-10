@@ -5,20 +5,20 @@
 import "./style.css";
 
 // Décommentez les imports au fur et à mesure des user stories :
-import { API, obtenirJSON,  ErreurHttp } from "./api/client.js";
+import { API, obtenirJSON, ErreurHttp } from "./api/client.js";
 
-
-// import { creerPanier } from "./metier/panier.js";
+// import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
+import { creerPanier } from "./metier/panier.js";
 // import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 import * as uiCarte from "./ui/carte.js";
-
+// import * as uiPanier from "./ui/panier.js";
 
 // ---------------------------------------------------------------------------
 // L'état de l'application
 // ---------------------------------------------------------------------------
-let plats = [];              // la carte complète, telle que reçue du serveur
+let plats = []; // la carte complète, telle que reçue du serveur
 // let stocks = new Map();      // id → quantité (US-08)
-// const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
+const panier = creerPanier(); // US-11 ; US-13 : creerPanier(chargerPanier())
 
 // ---------------------------------------------------------------------------
 // US-04 et US-05 : charger la carte
@@ -62,7 +62,16 @@ async function chargerCarte() {
 //   Un seul écouteur sur la liste (délégation) : on retrouve le bouton cliqué avec
 //   evenement.target.closest("button[data-id]")
 // ---------------------------------------------------------------------------
-// uiCarte.liste.addEventListener("click", (evenement) => { … });
+uiCarte.liste.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-id]");
+  if (!bouton) return; // clic ailleurs que sur un bouton « Ajouter »
+
+  const plat = plats.find((p) => p.id === bouton.dataset.id);
+  if (!plat) return;
+
+  panier.ajouter(plat);
+  console.log(panier.lignes()); // vérification provisoire (US-11), remplacée par l'US-12
+});
 
 // ---------------------------------------------------------------------------
 // US-12 : les boutons + / − / ✕ du panier (délégation, avec data-action)
